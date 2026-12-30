@@ -1,7 +1,6 @@
 ﻿using Mission.Application.Abstractions.Persistence;
 using Mission.Application.Abstractions.Time;
-using Mission.Application.Missions;
-using Mission.Domain.Exceptions;
+using Mission.Application.Common.Exceptions;
 
 namespace Mission.Application.Missions.Commands.UpdateMission;
 
@@ -19,7 +18,7 @@ public sealed class UpdateMissionHandler(
 
         if (mission is null)
         {
-            throw new DomainException("Mission not found.");
+            throw new NotFoundException("Mission not found.");
         }
 
         mission.UpdateDetails(

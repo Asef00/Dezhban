@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>34682f80-c487-4048-ba58-c07d7c7377bc</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mission.Infrastructure\Mission.Infrastructure.csproj" />
+    <ProjectReference Include="..\Mission.Application\Mission.Application.csproj" />
+  </ItemGroup>
+
+</Project>
