@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 using Mission.Application.Abstractions.Persistence;
 using Mission.Application.Common.Pagination;
 using Mission.Domain.Enums;
@@ -9,6 +10,16 @@ namespace Mission.Infrastructure.Persistence;
 public sealed class MissionRepository(
     MissionDbContext dbContext) : IMissionRepository
 {
+    public async Task QueueEventAsync(object missionEvent, CancellationToken cancellationToken)
+    {
+        var type = missionEvent.GetType();
+        await dbContext.OutboxMessages.AddAsync(new OutboxMessage
+        {
+            Id = Guid.NewGuid(), Type = type.Name,
+            Payload = JsonSerializer.Serialize(missionEvent, type, new JsonSerializerOptions(JsonSerializerDefaults.Web)), OccurredAt = DateTimeOffset.UtcNow
+        }, cancellationToken);
+    }
+
     public async Task AddAsync(
         MissionEntity mission,
         CancellationToken cancellationToken)

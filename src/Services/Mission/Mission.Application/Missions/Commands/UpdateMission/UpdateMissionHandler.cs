@@ -2,6 +2,8 @@
 using Mission.Application.Abstractions.Time;
 using Mission.Application.Common.Exceptions;
 
+using BuildingBlocks.Contracts;
+
 namespace Mission.Application.Missions.Commands.UpdateMission;
 
 public sealed class UpdateMissionHandler(
@@ -28,6 +30,7 @@ public sealed class UpdateMissionHandler(
             command.StartDate,
             command.EndDate,
             dateTimeProvider.UtcNow);
+        await repository.QueueEventAsync(new MissionUpdatedV1(Guid.NewGuid(), mission.Id, mission.Title, mission.Destination, dateTimeProvider.UtcNow), cancellationToken);
 
         await repository.SaveChangesAsync(cancellationToken);
 

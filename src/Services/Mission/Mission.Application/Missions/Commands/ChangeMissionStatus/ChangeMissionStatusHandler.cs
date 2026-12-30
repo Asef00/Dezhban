@@ -2,6 +2,8 @@
 using Mission.Application.Abstractions.Time;
 using Mission.Application.Common.Exceptions;
 
+using BuildingBlocks.Contracts;
+
 namespace Mission.Application.Missions.Commands.ChangeMissionStatus;
 
 public sealed class ChangeMissionStatusHandler(
@@ -24,6 +26,7 @@ public sealed class ChangeMissionStatusHandler(
         mission.ChangeStatus(
             command.NewStatus,
             dateTimeProvider.UtcNow);
+        await repository.QueueEventAsync(new MissionStatusChangedV1(Guid.NewGuid(), mission.Id, mission.Status.ToString(), dateTimeProvider.UtcNow), cancellationToken);
 
         await repository.SaveChangesAsync(cancellationToken);
 

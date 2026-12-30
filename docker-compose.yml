@@ -1,0 +1,47 @@
+services:
+  mission-db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_DB: mission, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
+    ports: ["5433:5432"]
+    volumes: ["mission-data:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d mission"], interval: 5s, timeout: 3s, retries: 20 }
+  personnel-db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_DB: personnel, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
+    ports: ["5434:5432"]
+    volumes: ["personnel-data:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d personnel"], interval: 5s, timeout: 3s, retries: 20 }
+  notification-db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_DB: notification, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
+    ports: ["5435:5432"]
+    volumes: ["notification-data:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d notification"], interval: 5s, timeout: 3s, retries: 20 }
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"], interval: 5s, timeout: 5s, retries: 20 }
+  mission-api:
+    build: { context: ., dockerfile: src/Services/Mission/Mission.Api/Dockerfile }
+    environment: { ASPNETCORE_URLS: http://+:8080, ConnectionStrings__MissionDatabase: Host=mission-db;Port=5432;Database=mission;Username=postgres;Password=postgres, RabbitMq__Uri: amqp://guest:guest@rabbitmq:5672/, Frontend__Origin: http://localhost:5173 }
+    ports: ["5046:8080"]
+    depends_on: { mission-db: { condition: service_healthy }, rabbitmq: { condition: service_healthy } }
+  personnel-api:
+    build: { context: ., dockerfile: src/Services/Personnel/Personnel.Api/Dockerfile }
+    environment: { ASPNETCORE_URLS: http://+:8080, ConnectionStrings__PersonnelDatabase: Host=personnel-db;Port=5432;Database=personnel;Username=postgres;Password=postgres, Frontend__Origin: http://localhost:5173 }
+    ports: ["5047:8080"]
+    depends_on: { personnel-db: { condition: service_healthy } }
+  notification-api:
+    build: { context: ., dockerfile: src/Services/Notification/Notification.Api/Dockerfile }
+    environment: { ASPNETCORE_URLS: http://+:8080, ConnectionStrings__NotificationDatabase: Host=notification-db;Port=5432;Database=notification;Username=postgres;Password=postgres, RabbitMq__Uri: amqp://guest:guest@rabbitmq:5672/, Frontend__Origin: http://localhost:5173 }
+    ports: ["5048:8080"]
+    depends_on: { notification-db: { condition: service_healthy }, rabbitmq: { condition: service_healthy } }
+  frontend:
+    build: ./frontend
+    environment: { VITE_MISSION_API: http://localhost:5046, VITE_PERSONNEL_API: http://localhost:5047, VITE_NOTIFICATION_API: http://localhost:5048 }
+    ports: ["5173:5173"]
+    depends_on: [mission-api, personnel-api, notification-api]
+volumes:
+  mission-data:
+  personnel-data:
+  notification-data:

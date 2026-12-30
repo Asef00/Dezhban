@@ -10,6 +10,8 @@ public interface IMissionRepository
         MissionEntity mission,
         CancellationToken cancellationToken);
 
+    Task QueueEventAsync(object missionEvent, CancellationToken cancellationToken);
+
     Task<MissionEntity?> GetByIdAsync(
         Guid id,
         CancellationToken cancellationToken);

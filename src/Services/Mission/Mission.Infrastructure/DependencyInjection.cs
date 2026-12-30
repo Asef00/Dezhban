@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Mission.Application.Abstractions.Persistence;
 using Mission.Application.Abstractions.Time;
 using Mission.Infrastructure.Persistence;
+using Mission.Infrastructure.Messaging;
 
 namespace Mission.Infrastructure;
 
@@ -23,6 +24,7 @@ public static class DependencyInjection
 
         services.AddScoped<IMissionRepository, MissionRepository>();
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
+        services.AddHostedService<RabbitMqOutboxPublisher>();
 
         return services;
     }

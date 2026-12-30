@@ -3,6 +3,8 @@ using Mission.Application.Abstractions.Time;
 using Mission.Application.Missions;
 using MissionEntity = Mission.Domain.Entities.Mission;
 
+using BuildingBlocks.Contracts;
+
 namespace Mission.Application.Missions.Commands.CreateMission;
 
 public sealed class CreateMissionHandler(
@@ -22,6 +24,7 @@ public sealed class CreateMissionHandler(
             dateTimeProvider.UtcNow);
 
         await repository.AddAsync(mission, cancellationToken);
+        await repository.QueueEventAsync(new MissionCreatedV1(Guid.NewGuid(), mission.Id, mission.Title, mission.Destination, dateTimeProvider.UtcNow), cancellationToken);
 
         await repository.SaveChangesAsync(cancellationToken);
 
